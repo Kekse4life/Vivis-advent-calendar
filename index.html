@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Black December</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, theatrical, a little gothic – a love letter in Black-Parade mourning dress
+   IDEA: an old theatre/parade poster whose panels are 24 doors
+   PICTURE: the door grid itself, framed like a playbill, one big double-sized door 24
+   COLOUR and TYPE: ink black, bone white, one crimson; Pirata One blackletter + Spectral
+   LAYOUT: modest title + status line, grid directly below, card dialog for each door */
+:root{color-scheme:dark;--bg:#0b0a0a;--panel:#151212;--line:#3a3332;--ink:#f1ece4;--mute:#a59d95;--red:#c0142f;--red2:#7d0c1f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip;
+  background-image:radial-gradient(ellipse at 50% -10%,#2a0a10 0,transparent 60%)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(40px,7vw,72px)/1.05 "Pirata One",serif;margin:0;text-wrap:balance}
+h1 span{color:var(--red)}
+.sub{margin:8px 0 0;color:var(--mute);font-style:italic}
+.status{margin:18px 0 0}
+.status b{font:400 24px/1.2 "Pirata One",serif;color:var(--ink)}
+.status span{color:var(--mute)}
+.status .lead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.cd{display:flex;gap:clamp(8px,1.4vw,14px);margin-top:12px;flex-wrap:wrap}
+.cd div{border:1px solid var(--line);background:var(--panel);padding:8px 12px 6px;min-width:clamp(70px,10vw,96px);text-align:center}
+.cd strong{display:block;font:400 clamp(34px,4.4vw,54px)/1 "Pirata One",serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cd small{font-size:13px;color:var(--mute)}
+.cd div:last-child strong{color:var(--red)}
+.poster{margin-top:28px;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:6px;padding:clamp(10px,1.6vw,18px);background:#0e0c0c}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(96px,12vw,150px);grid-auto-flow:dense;gap:clamp(8px,1.2vw,14px);perspective:900px}
+.door{position:relative;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px 12px;text-align:left;
+  transition:transform .45s cubic-bezier(.3,.7,.2,1),background .3s,border-color .3s;transform-origin:left center}
+.door::after{content:"";position:absolute;inset:5px;border:1px solid #2a2423;pointer-events:none}
+.door .n{font:400 clamp(34px,4.4vw,54px)/1 "Pirata One",serif}
+.door .t{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.door.big .n{font-size:clamp(64px,9vw,120px)}
+.door.ready{border-color:var(--red)}
+.door.ready .t{color:#ff8a99}
+.door.open{background:linear-gradient(160deg,var(--red2),#3a0610)}
+.door.open .n{color:transparent;-webkit-text-stroke:1px var(--ink)}
+.door.open .t{color:var(--ink)}
+.door.locked{cursor:not-allowed}
+.door.locked .n{color:#6c6360}
+.door.flip{transform:rotateY(-70deg)}
+.door.shake{animation:sh .35s}
+@keyframes sh{25%{translate:-4px}75%{translate:4px}}
+.door:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ff8a99;outline-offset:2px}
+.d1,.d6,.d17{grid-column:span 2}.d24{grid-column:span 2;grid-row:span 2}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.d1,.d6{grid-column:auto}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:96px}.d24{grid-column:span 3;grid-row:span 2}}
+.foot{color:var(--mute);font-size:14px;margin-top:22px}
+.preview{background:#2a0a10;border:1px solid var(--red);padding:10px 14px;margin-top:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.btn{font:600 15px/1 Spectral,serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+/* dialog */
+.ov{position:fixed;inset:0;background:rgba(5,4,4,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;padding:clamp(22px,4vw,38px);position:relative}
+.card .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:26px;cursor:pointer}
+.kick{font-size:14px;color:#ff8a99;margin:0}
+.card h2{font:400 clamp(32px,5vw,44px)/1.05 "Pirata One",serif;margin:4px 0 14px;text-wrap:balance}
+.card p{margin:0 0 12px}
+.big-song{font:400 30px/1.15 "Pirata One",serif;color:var(--ink);margin:6px 0 10px}
+.ticket{border:2px dashed var(--red);padding:18px 20px;margin:6px 0 12px;position:relative;background:#1c0d10}
+.ticket .h{font:400 28px/1.1 "Pirata One",serif}
+.ticket small{display:block;color:var(--mute);margin-top:8px;font-size:13px}
+.polaroid{background:#ede8df;color:#1b1717;padding:12px 12px 16px;width:min(320px,100%);margin:6px auto 14px;rotate:-2deg;box-shadow:0 10px 30px #000}
+.polaroid .img{aspect-ratio:1;background:#1b1717 center/cover;display:grid;place-items:center;color:#8d847c;font-size:14px;text-align:center;padding:10px}
+.polaroid p{font-style:italic;margin:10px 0 0;text-align:center;font-size:16px}
+.scratch{position:relative;border:1px solid var(--line);min-height:150px;display:grid;place-items:center;padding:22px;text-align:center;background:#1c0d10;margin:6px 0 12px;touch-action:none;user-select:none}
+.scratch .h{font:400 26px/1.15 "Pirata One",serif}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.q{margin:0 0 16px}.q p{font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:15px/1.2 Spectral,serif;min-height:44px;padding:8px 14px;background:#1d1919;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.opts button.ok{background:#1f4a2a;border-color:#3b8a50}.opts button.no{background:#4a1520;border-color:var(--red)}
+.reward{border-left:3px solid var(--red);padding:6px 0 6px 14px;margin-top:10px}
+.qa{font:400 26px/1.25 "Pirata One",serif;margin:6px 0 14px}
+ol.tracks{padding-left:1.4em;margin:0 0 12px}ol.tracks li{margin:4px 0}ol.tracks a{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{font:16px Spectral,serif;min-height:44px;padding:0 12px;background:#0e0c0c;color:var(--ink);border:1px solid var(--line);width:min(220px,100%);text-transform:uppercase;letter-spacing:.1em}
+.letter p{font-size:18px}
+.sign{font:400 26px "Pirata One",serif;color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;opacity:0;background:var(--ink);color:#111;padding:12px 18px;font-size:15px;transition:.3s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;translate:-50% 0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:15;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.door{transition:none}.door.flip{transform:none}.door.shake{animation:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>The Black <span>December</span></h1>
+  <p class="sub">24 Türchen für dich, von mir. Eines pro Tag, bis Weihnachten.</p>
+  <div class="status" id="status"></div>
+  <div id="pv"></div>
+  <div class="poster"><div class="grid" id="grid"></div></div>
+  <p class="foot">Jedes Türchen öffnet sich um Mitternacht. Nicht schummeln.</p>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="card" id="card"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+{
+/* ============ HIER ANPASSEN ============
+   NAME: wie du sie nennst. FROM: deine Unterschrift.
+   Vorschau aller Türchen: an die URL #vorschau anhängen.
+   Fotos: img = "data:image/jpeg;base64,..." – oder schick mir die Fotos, ich baue sie ein. */
+const YEAR=2026, NAME="Schatz", FROM="Dein Daniel";
+const sp=s=>"https://open.spotify.com/search/"+encodeURIComponent(s);
+const DAYS=[
+ {d:1,type:"letter",label:"Brief",title:"Willkommen zur Parade",text:["Ab heute bekommst du jeden Tag ein kleines Stück Dezember von mir: Songs, Gutscheine, Rätsel, Erinnerungen und ein paar Dinge, die ich dir schon länger sagen wollte.","Manche Türchen sind zum Hören, manche zum Einlösen, manche nur zum Lächeln. Das letzte ist das größte."]},
+ {d:2,type:"song",label:"Song",song:"I'm Not Okay (I Promise)",artist:"My Chemical Romance",note:"Der Song, bei dem du im Auto immer am lautesten mitsingst. Heute darfst du ihn so laut drehen, wie du willst, ich beschwere mich nicht."},
+ {d:3,type:"voucher",label:"Gutschein",title:"Emo-Night zuhause",text:"Eyeliner, schwarze Hoodies, Pizza und die komplette Diskografie in Albumreihenfolge. Du bestimmst den Abend.",fine:"Einlösbar an jedem Abend deiner Wahl."},
+ {d:4,type:"quiz",label:"Quiz",title:"Wie gut kennst du MCR?",qs:[
+   {q:"In welchem Jahr erschien The Black Parade?",o:["2004","2006","2010"],a:1},
+   {q:"Aus welchem US-Bundesstaat kommt die Band?",o:["Kalifornien","Illinois","New Jersey"],a:2},
+   {q:"Wann wurde die Reunion angekündigt?",o:["Halloween 2019","Silvester 2018","Valentinstag 2020"],a:0}],
+   reward:"Alles richtig? Dann schuldest du mir nichts und ich dir einen Kakao mit extra Sahne."},
+ {d:5,type:"photo",label:"Erinnerung",img:"",caption:"Unser erstes gemeinsames Foto. Ich schau es öfter an, als ich zugeben würde."},
+ {d:6,type:"scratch",label:"Rubbellos",title:"Nikolaus war da",prize:"Ein Nikolaus-Sackerl mit all deinen Lieblingssüßigkeiten wartet heute Abend auf dich."},
+ {d:7,type:"question",label:"Frage an dich",q:"Welches MCR-Album würdest du auf eine einsame Insel mitnehmen, und warum genau das?",hint:"Antwort bitte heute beim Abendessen. Ausführlich."},
+ {d:8,type:"song",label:"Song",song:"Summertime",artist:"My Chemical Romance",note:"Mitten im Winter ein Sommersong. Weil es sich mit dir auch im Dezember ein bisschen nach Sommer anfühlt."},
+ {d:9,type:"challenge",label:"Plan für heute",title:"Heute, 20 Uhr",text:"Decke, Tee, Film deiner Wahl, Handys weg. Keine Widerrede."},
+ {d:10,type:"fact",label:"Wusstest du?",title:"Woher der Name kommt",text:"Der Bandname stammt aus dem Buch „Ecstasy: Three Tales of Chemical Romance“ von Irvine Welsh. Mikey Way soll ihn vorgeschlagen haben."},
+ {d:11,type:"voucher",label:"Gutschein",title:"Frühstück ans Bett",text:"Kaffee, Croissants, alles, was du willst, und du stehst erst auf, wenn du Lust hast.",fine:"Gültig an einem Wochenende deiner Wahl."},
+ {d:12,type:"riddle",label:"Rätsel",title:"Bring die Buchstaben in Ordnung",hint:"E · D · A · R · A · P",answer:"PARADE",reward:"Richtig! Deine Belohnung: Heute koche ich, und du suchst die Musik aus."},
+ {d:13,type:"song",label:"Song",song:"Bulletproof Heart",artist:"My Chemical Romance",note:"Für die Tage, an denen alles zu viel ist. Ich bin da."},
+ {d:14,type:"question",label:"Frage an dich",q:"Was war dein allererster Gedanke, als du mich gesehen hast?",hint:"Ehrlich bleiben. Ich verkrafte es."},
+ {d:15,type:"photo",label:"Erinnerung",img:"",caption:"Der Moment, in dem ich wusste, dass ich dich nicht mehr hergeben will."},
+ {d:16,type:"voucher",label:"Gutschein",title:"Christkindlmarkt-Date",text:"Punsch, Maroni und so lange herumschlendern, bis uns die Finger einfrieren. Alles geht auf mich.",fine:"Einlösbar bis 23. Dezember."},
+ {d:17,type:"letter",label:"Unser Tag",special:true,title:"Drei Monate",text:["Heute vor drei Monaten hat das mit uns angefangen. Drei Monate klingen nach wenig, aber ich kann mir kaum noch vorstellen, wie es ohne dich war.","Danke, dass du so bist, wie du bist: laut beim Mitsingen, ehrlich, wenn es drauf ankommt, und immer ein bisschen schwarz angezogen.","Auf alle 17., die noch kommen."]},
+ {d:18,type:"quiz",label:"Quiz",title:"Wie gut kennst du uns?",qs:[
+   {q:"Wo war unser erstes Date?",o:["Im Kino","Im Café","Beim Spazierengehen"],a:1},
+   {q:"Was bestelle ich immer?",o:["Pizza Diavolo","Burger","Sushi"],a:0},
+   {q:"Wer schläft beim Film zuerst ein?",o:["Du","Ich","Beide gleichzeitig"],a:1}],
+   reward:"Egal wie viele Punkte: Du gewinnst trotzdem eine Umarmung von mindestens einer Minute."},
+ {d:19,type:"scratch",label:"Rubbellos",title:"Was gewinnst du?",prize:"Kinoabend! Du suchst den Film aus, ich zahle Tickets und Popcorn."},
+ {d:20,type:"fact",label:"Wusstest du?",title:"Ein Halloween-Comeback",text:"Nach der Trennung 2013 hat My Chemical Romance die Reunion an Halloween 2019 angekündigt. Passender ging es nicht."},
+ {d:21,type:"playlist",label:"Playlist",title:"Unser Soundtrack",tracks:[["The Ghost of You","My Chemical Romance"],["Sugar, We're Goin Down","Fall Out Boy"],["Misery Business","Paramore"],["Ocean Avenue","Yellowcard"],["Famous Last Words","My Chemical Romance"]],note:"Fünf Songs für die dunkelsten Tage des Jahres. Am besten mit Kopfhörern und Kakao."},
+ {d:22,type:"challenge",label:"Aufgabe für dich",title:"Drei Wünsche für 2027",text:"Schreib mir heute drei Dinge auf, die du nächstes Jahr mit mir erleben willst. Ich nehme sie ernst."},
+ {d:23,type:"song",label:"Song",song:"Welcome to the Black Parade",artist:"My Chemical Romance",note:"Der Song, nach dem dieser Kalender benannt ist. Morgen ist es so weit."},
+ {d:24,type:"letter",label:"Finale",special:true,title:"Frohe Weihnachten",text:["Vierundzwanzig Türchen, und das hier ist das letzte. Ich hoffe, jedes einzelne hat dich wenigstens ein bisschen zum Lächeln gebracht.","Ich bin so froh, dass ich diesen Dezember mit dir verbringen darf. Und hoffentlich noch viele mehr.","Dein richtiges Geschenk bekommst du heute Abend von mir persönlich."]}
+];
+/* ======================================= */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ORDER=[1,15,7,21,11,4,18,9,24,13,6,20,3,16,10,23,8,14,19,5,12,22,17,2];
+const preview=()=>location.hash==="#vorschau";
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem("bd-open")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("bd-open",JSON.stringify([...opened]))}catch(e){}};
+
+/* Sync über /api/state (Vercel + Upstash Redis). Ohne API läuft alles lokal weiter.
+   Im Vorschau-Modus wird nichts an den Server geschickt. */
+async function pull(){
+  try{
+    const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)return;
+    const j=await r.json();let changed=false;
+    Object.keys(j.opened||{}).forEach(k=>{const n=+k;if(n>=1&&n<=24&&!opened.has(n)){opened.add(n);changed=true}});
+    const missing=preview()?[]:[...opened].filter(n=>!(String(n) in (j.opened||{})));
+    missing.forEach(push);
+    if(changed){save();if(!$("ov").classList.contains("on"))render()}
+  }catch(e){}
+}
+function push(n){
+  if(preview())return;
+  fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({day:n})}).catch(()=>{});
+}
+
+function today(){
+  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const g=t=>+p.find(x=>x.type===t).value; return {y:g("year"),m:g("month"),d:g("day")};
+}
+function unlocked(d){
+  if(preview())return true;
+  const t=today(); return t.y>YEAR||(t.y===YEAR&&t.m===12&&t.d>=d);
+}
+/* Mitternacht Wiener Zeit am d. Dezember. Im Dezember gilt immer MEZ (UTC+1). */
+const midnight=d=>Date.UTC(YEAR,11,d,0,0,0)-36e5;
+let target=0,lastKey=JSON.stringify(today());
+function status(){
+  const t=today(),el=$("status");target=0;
+  let lead;
+  if(preview())lead="<b>Vorschau</b><span>Alle Türchen sind zum Testen offen.</span>";
+  else if(t.y>YEAR||(t.y===YEAR&&t.m===12&&t.d>=24))lead="<b>Alle Türchen sind offen</b><span>Frohe Weihnachten, "+esc(NAME)+".</span>";
+  else if(t.y===YEAR&&t.m===12){lead="<b>Heute ist Türchen "+t.d+" dran</b><span>Bis Türchen "+(t.d+1)+" dauert es noch:</span>";target=midnight(t.d+1)}
+  else{lead="<b>Bald geht es los</b><span>Bis das erste Türchen aufgeht, dauert es noch:</span>";target=midnight(1)}
+  el.innerHTML=`<div class="lead">${lead}</div>`+(target?`<div class="cd" aria-live="off">${["Tage","Stunden","Minuten","Sekunden"].map((l,i)=>`<div><strong id="cd${i}">0</strong><small>${l}</small></div>`).join("")}</div>`:"");
+  tick();
+}
+function tick(){
+  if(!target)return;
+  let s=Math.max(0,Math.floor((target-Date.now())/1e3));
+  if(s===0){render();return}
+  const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+  v.forEach((n,i)=>{const e=$("cd"+i);if(e)e.textContent=i?String(n).padStart(2,"0"):n});
+}
+function render(){
+  const t=today();
+  $("grid").innerHTML=ORDER.map(n=>{
+    const x=DAYS.find(z=>z.d===n),ok=unlocked(n),op=opened.has(n);
+    const ready=ok&&!op&&(preview()||(t.y===YEAR&&t.m===12&&t.d===n));
+    const cls=["door","d"+n,n===24?"big":"",op?"open":ok?"":"locked",ready?"ready":""].join(" ");
+    const lab=op?x.label:ok?(ready?"Heute":"Bereit"):n+". Dezember";
+    return `<button class="${cls}" data-d="${n}" aria-label="Türchen ${n}${ok?"":", noch verschlossen"}"><span class="n">${n}</span><span class="t">${esc(lab)}</span></button>`;
+  }).join("");
+  $("pv").innerHTML=preview()?`<div class="preview"><span>Vorschau-Modus. Ohne <b>#vorschau</b> in der Adresse sieht sie nur die freigeschalteten Türchen. Die Texte sind Beispiele, ersetze sie vor dem Verschenken.</span><button class="btn sm" id="reset">Geöffnete zurücksetzen</button></div>`:"";
+  status();
+}
+
+function body(x){
+  switch(x.type){
+   case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${sp(x.song+" "+x.artist)}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
+   case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div>`;
+   case"letter":return `<div class="letter">${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
+   case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}')`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
+   case"scratch":return `<p>Rubbel mit Finger oder Maus frei.</p><div class="scratch" id="sc"><div><div class="kick">Gewonnen</div><div class="h">${esc(x.prize)}</div></div><canvas id="scc"></canvas></div><button class="btn sm" id="reveal">Alles aufdecken</button>`;
+   case"question":return `<p class="qa">${esc(x.q)}</p><p style="color:var(--mute)">${esc(x.hint)}</p>`;
+   case"challenge":return `<div class="ticket"><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p></div>`;
+   case"fact":return `<p class="big-song">${esc(x.title)}</p><p>${esc(x.text)}</p>`;
+   case"playlist":return `<p>${esc(x.note)}</p><ol class="tracks">${x.tracks.map(([s,a])=>`<li><a href="${sp(s+" "+a)}" target="_blank" rel="noopener">${esc(s)}</a> <span style="color:var(--mute)">· ${esc(a)}</span></li>`).join("")}</ol>`;
+   case"riddle":return `<p class="qa">${esc(x.hint)}</p><form class="row" id="rf"><input type="text" id="ri" aria-label="Lösungswort" autocomplete="off"><button class="btn red">Prüfen</button></form><p id="rr" style="margin-top:12px"></p>`;
+   case"quiz":return x.qs.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")+`<div id="qr"></div>`;
+  }
+  return "";
+}
+let lastFocus=null;
+function openDoor(n){
+  const x=DAYS.find(z=>z.d===n);
+  lastFocus=document.activeElement;
+  $("card").innerHTML=`<button class="x" id="cx" aria-label="Schließen">×</button><p class="kick">Türchen ${n} · ${esc(x.label)}</p><h2 id="ct">${esc(x.title||(x.type==="song"?"Ein Song für dich":x.type==="photo"?"Weißt du noch?":x.type==="question"?"Heute will ich wissen …":x.label))}</h2>${body(x)}`;
+  $("ov").classList.add("on");$("cx").focus();
+  if(x.type==="scratch")initScratch();
+  if(x.type==="quiz")initQuiz(x);
+  if(x.type==="riddle")initRiddle(x);
+  if(x.special)confetti();
+}
+function closeDoor(){$("ov").classList.remove("on");$("card").innerHTML="";render();const b=document.querySelector(`.door[data-d="${lastFocus?.dataset?.d}"]`);if(b)b.focus()}
+
+function initScratch(){
+  const c=$("scc"),box=$("sc"),r=box.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
+  g.fillStyle="#6f6764";g.fillRect(0,0,r.width,r.height);
+  g.fillStyle="#8a817d";for(let i=0;i<r.width;i+=14)for(let j=(i/14)%2*7;j<r.height;j+=14)g.fillRect(i,j,3,3);
+  g.fillStyle="#f1ece4";g.font="28px 'Pirata One', serif";g.textAlign="center";g.fillText("Hier rubbeln",r.width/2,r.height/2+10);
+  g.globalCompositeOperation="destination-out";
+  let down=false;const at=e=>{const b=c.getBoundingClientRect();g.beginPath();g.arc(e.clientX-b.left,e.clientY-b.top,22,0,7);g.fill()};
+  c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);at(e)});
+  c.addEventListener("pointermove",e=>{if(down)at(e)});
+  c.addEventListener("pointerup",()=>down=false);
+  $("reveal").addEventListener("click",()=>{c.remove();$("reveal").remove()});
+}
+function initQuiz(x){
+  let done=0,right=0;
+  $("card").querySelectorAll(".opts button").forEach(b=>b.addEventListener("click",()=>{
+    const qi=+b.dataset.q,q=x.qs[qi],wrap=b.parentElement;if(wrap.dataset.done)return;wrap.dataset.done=1;
+    wrap.querySelectorAll("button").forEach((o,j)=>{if(j===q.a)o.classList.add("ok");else if(o===b)o.classList.add("no")});
+    done++;if(+b.dataset.o===q.a)right++;
+    if(done===x.qs.length)$("qr").innerHTML=`<div class="reward"><p><b>${right} von ${x.qs.length} richtig.</b></p><p>${esc(x.reward)}</p></div>`;
+  }));
+}
+function initRiddle(x){
+  $("rf").addEventListener("submit",e=>{e.preventDefault();
+    const v=$("ri").value.trim().toUpperCase();
+    $("rr").innerHTML=v===x.answer?`<span class="reward" style="display:block">${esc(x.reward)}</span>`:"Nicht ganz. Versuch es nochmal.";
+  });
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("confetti"),g=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=["#c0142f","#f1ece4","#7d0c1f","#a59d95"];
+  const P=Array.from({length:140},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.3,s:5+Math.random()*6,c:cols[Math.random()*4|0]}));
+  const t0=performance.now();
+  const step=t=>{g.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.08;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    if(t-t0<4500)requestAnimationFrame(step);else g.clearRect(0,0,W,H)};
+  requestAnimationFrame(step);
+}
+let toastT;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".door");if(!b)return;const n=+b.dataset.d;
+  if(!unlocked(n)){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(`Geduld! Türchen ${n} öffnet sich am ${n}. Dezember.`);return}
+  if(opened.has(n)){openDoor(n);return}
+  opened.add(n);save();push(n);b.classList.add("flip");
+  setTimeout(()=>openDoor(n),matchMedia("(prefers-reduced-motion: reduce)").matches?0:420);
+});
+$("pv").addEventListener("click",e=>{if(e.target.id==="reset"){opened=new Set();save();render()}});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.id==="cx")closeDoor()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeDoor()});
+addEventListener("hashchange",render);
+render();pull();
+setInterval(tick,1000);
+setInterval(()=>{const k=JSON.stringify(today());if(k!==lastKey&&!$("ov").classList.contains("on")){lastKey=k;render()}},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+}
+</script>
+</body>
+</html>
