@@ -219,7 +219,7 @@ function render(){
 function body(x){
   switch(x.type){
    case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${sp(x.song+" "+x.artist)}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
-   case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div>`;
+   case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
    case"letter":return `<div class="letter">${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
    case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}')`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
    case"scratch":return `<p>Rubbel mit Finger oder Maus frei.</p><div class="scratch" id="sc"><div><div class="kick">Gewonnen</div><div class="h">${esc(x.prize)}</div></div><canvas id="scc"></canvas></div><button class="btn sm" id="reveal">Alles aufdecken</button>`;
@@ -241,6 +241,7 @@ function openDoor(n){
   if(x.type==="scratch")initScratch();
   if(x.type==="quiz")initQuiz(x);
   if(x.type==="riddle")initRiddle(x);
+  if(x.type==="voucher")initVoucher(x);
   if(x.special)confetti();
 }
 function closeDoor(){$("ov").classList.remove("on");$("card").innerHTML="";render();const b=document.querySelector(`.door[data-d="${lastFocus?.dataset?.d}"]`);if(b)b.focus()}
@@ -272,6 +273,61 @@ function initRiddle(x){
     const v=$("ri").value.trim().toUpperCase();
     $("rr").innerHTML=v===x.answer?`<span class="reward" style="display:block">${esc(x.reward)}</span>`:"Nicht ganz. Versuch es nochmal.";
   });
+}
+/* Gutschein als Bild (PNG) oder PDF speichern – ohne externe Bibliotheken */
+const fontsReady=()=>Promise.all(['400 84px "Pirata One"','400 36px Spectral','italic 400 28px Spectral'].map(f=>document.fonts.load(f))).catch(()=>{});
+function voucherCanvas(x){
+  const W=1200,P=70,pad=60,c=document.createElement("canvas"),g=c.getContext("2d"),max=W-2*P-2*pad;
+  const wrap=(t,font)=>{g.font=font;const out=[];let line="";String(t).split(/\s+/).forEach(w=>{const s=line?line+" "+w:w;if(line&&g.measureText(s).width>max){out.push(line);line=w}else line=s});if(line)out.push(line);return out};
+  const F={kick:'400 30px Spectral',title:'400 84px "Pirata One"',text:'400 36px Spectral',fine:'italic 400 28px Spectral',head:'400 40px "Pirata One"',sign:'400 48px "Pirata One"'};
+  const tl=wrap(x.title,F.title),tx=wrap(x.text,F.text),fn=x.fine?wrap(x.fine,F.fine):[];
+  const top=P+60,boxH=pad+44+tl.length*90+18+tx.length*54+(fn.length?22+fn.length*40:0)+pad;
+  const H=top+boxH+50+60+P;
+  c.width=W;c.height=H;g.textBaseline="top";
+  g.fillStyle="#0b0a0a";g.fillRect(0,0,W,H);
+  const rg=g.createRadialGradient(W/2,-H*.1,0,W/2,-H*.1,H*.8);rg.addColorStop(0,"#2a0a10");rg.addColorStop(1,"rgba(11,10,10,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  g.font=F.head;g.fillStyle="#f1ece4";g.fillText("The Black ",P,P);
+  const hw=g.measureText("The Black ").width;g.fillStyle="#c0142f";g.fillText("December",P+hw,P);
+  g.font=F.kick;g.fillStyle="#a59d95";g.textAlign="right";g.fillText("Türchen "+x.d,W-P,P+8);g.textAlign="left";
+  g.fillStyle="#1c0d10";g.fillRect(P,top,W-2*P,boxH);
+  g.strokeStyle="#c0142f";g.lineWidth=4;g.setLineDash([18,12]);g.strokeRect(P+2,top+2,W-2*P-4,boxH-4);g.setLineDash([]);
+  let y=top+pad,lx=P+pad;
+  g.font=F.kick;g.fillStyle="#ff8a99";g.fillText("Gutschein",lx,y);y+=44;
+  g.font=F.title;g.fillStyle="#f1ece4";tl.forEach(l=>{g.fillText(l,lx,y);y+=90});y+=18;
+  g.font=F.text;tx.forEach(l=>{g.fillText(l,lx,y);y+=54});
+  if(fn.length){y+=22;g.font=F.fine;g.fillStyle="#a59d95";fn.forEach(l=>{g.fillText(l,lx,y);y+=40})}
+  g.font=F.sign;g.fillStyle="#c0142f";g.textAlign="right";g.fillText(FROM,W-P,top+boxH+40);
+  return c;
+}
+function jpegPdf(canvas){
+  const bin=atob(canvas.toDataURL("image/jpeg",.92).split(",")[1]),w=canvas.width,h=canvas.height;
+  const pw=420,ph=Math.round(h*pw/w),off=[],cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  let pdf="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const obj=s=>{off.push(pdf.length);pdf+=`${off.length} 0 obj\n${s}\nendobj\n`};
+  obj("<< /Type /Catalog /Pages 2 0 R >>");
+  obj("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`);
+  obj(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xref=pdf.length;
+  pdf+=`xref\n0 ${off.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${off.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const u=new Uint8Array(pdf.length);for(let i=0;i<pdf.length;i++)u[i]=pdf.charCodeAt(i);
+  return new Blob([u],{type:"application/pdf"});
+}
+async function saveFile(blob,name){
+  const f=new File([blob],name,{type:blob.type});
+  /* Auf dem Handy über das Teilen-Menü ("Bild sichern" / "In Dateien sichern"), sonst normaler Download */
+  if(matchMedia("(pointer: coarse)").matches&&navigator.canShare?.({files:[f]})){
+    try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function initVoucher(x){
+  fontsReady();
+  const slug="gutschein-"+x.title.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  $("vimg").addEventListener("click",async()=>{await fontsReady();voucherCanvas(x).toBlob(b=>b&&saveFile(b,slug+".png"),"image/png")});
+  $("vpdf").addEventListener("click",async()=>{await fontsReady();saveFile(jpegPdf(voucherCanvas(x)),slug+".pdf")});
 }
 function confetti(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
