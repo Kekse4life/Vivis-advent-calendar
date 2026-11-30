@@ -154,18 +154,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ORDER=[1,15,7,21,11,4,18,9,24,13,6,20,3,16,10,23,8,14,19,5,12,22,17,2];
 const preview=()=>location.hash==="#vorschau";
+/* Vorschau hat eigenen Speicher, damit Test-Öffnungen nicht im echten Stand landen */
+const store=()=>preview()?"bd-open-preview":"bd-open";
 let opened=new Set();
-try{opened=new Set(JSON.parse(localStorage.getItem("bd-open")||"[]"))}catch(e){}
-const save=()=>{try{localStorage.setItem("bd-open",JSON.stringify([...opened]))}catch(e){}};
+const load=()=>{try{opened=new Set(JSON.parse(localStorage.getItem(store())||"[]"))}catch(e){opened=new Set()}};
+load();
+const save=()=>{try{localStorage.setItem(store(),JSON.stringify([...opened]))}catch(e){}};
 
 /* Sync über /api/state (Vercel + Upstash Redis). Ohne API läuft alles lokal weiter.
    Im Vorschau-Modus wird nichts an den Server geschickt. */
 async function pull(){
+  if(preview())return;
   try{
     const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)return;
     const j=await r.json();let changed=false;
     Object.keys(j.opened||{}).forEach(k=>{const n=+k;if(n>=1&&n<=24&&!opened.has(n)){opened.add(n);changed=true}});
-    const missing=preview()?[]:[...opened].filter(n=>!(String(n) in (j.opened||{})));
+    const missing=[...opened].filter(n=>!(String(n) in (j.opened||{})));
     missing.forEach(push);
     if(changed){save();if(!$("ov").classList.contains("on"))render()}
   }catch(e){}
@@ -199,7 +203,7 @@ function status(){
 function tick(){
   if(!target)return;
   let s=Math.max(0,Math.floor((target-Date.now())/1e3));
-  if(s===0){render();return}
+  if(Date.now()>=target){render();return}
   const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
   v.forEach((n,i)=>{const e=$("cd"+i);if(e)e.textContent=i?String(n).padStart(2,"0"):n});
 }
@@ -352,7 +356,7 @@ $("grid").addEventListener("click",e=>{
 $("pv").addEventListener("click",e=>{if(e.target.id==="reset"){opened=new Set();save();render()}});
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.id==="cx")closeDoor()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeDoor()});
-addEventListener("hashchange",render);
+addEventListener("hashchange",()=>{load();render();pull()});
 render();pull();
 setInterval(tick,1000);
 setInterval(()=>{const k=JSON.stringify(today());if(k!==lastKey&&!$("ov").classList.contains("on")){lastKey=k;render()}},30000);
