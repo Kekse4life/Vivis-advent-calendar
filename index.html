@@ -123,7 +123,8 @@ const DAYS=[
    {q:"In welchem Jahr erschien The Black Parade?",o:["2004","2006","2010"],a:1},
    {q:"Aus welchem US-Bundesstaat kommt die Band?",o:["Kalifornien","Illinois","New Jersey"],a:2},
    {q:"Wann wurde die Reunion angekündigt?",o:["Halloween 2019","Silvester 2018","Valentinstag 2020"],a:0}],
-   reward:"Alles richtig? Dann schuldest du mir nichts und ich dir einen Kakao mit extra Sahne."},
+   reward:"Alles richtig, echter MCR-Fan! Deine Belohnung: ein heißer Kakao mit extra Sahne und Marshmallows, von mir serviert, während die Black Parade auf voller Lautstärke läuft.",
+   fail:"Nicht ganz! Strafe muss sein: Du singst mir heute Abend den Refrain von „Welcome to the Black Parade“ vor, mit voller Inbrunst. Danach gibt es trotzdem Kakao."},
  {d:5,type:"photo",label:"Erinnerung",img:"",caption:"Unser erstes gemeinsames Foto. Ich schau es öfter an, als ich zugeben würde."},
  {d:6,type:"scratch",label:"Rubbellos",title:"Nikolaus war da",prize:"Ein Nikolaus-Sackerl mit all deinen Lieblingssüßigkeiten wartet heute Abend auf dich."},
  {d:7,type:"question",label:"Frage an dich",q:"Welches MCR-Album würdest du auf eine einsame Insel mitnehmen, und warum genau das?",hint:"Antwort bitte heute beim Abendessen. Ausführlich."},
@@ -270,7 +271,7 @@ function initQuiz(x){
     const qi=+b.dataset.q,q=x.qs[qi],wrap=b.parentElement;if(wrap.dataset.done)return;wrap.dataset.done=1;
     wrap.querySelectorAll("button").forEach((o,j)=>{if(j===q.a)o.classList.add("ok");else if(o===b)o.classList.add("no")});
     done++;if(+b.dataset.o===q.a)right++;
-    if(done===x.qs.length)$("qr").innerHTML=`<div class="reward"><p><b>${right} von ${x.qs.length} richtig.</b></p><p>${esc(x.reward)}</p></div>`;
+    if(done===x.qs.length)$("qr").innerHTML=`<div class="reward"><p><b>${right} von ${x.qs.length} richtig.</b></p><p>${esc(right<x.qs.length&&x.fail?x.fail:x.reward)}</p></div>`;
   }));
 }
 function initRiddle(x){
