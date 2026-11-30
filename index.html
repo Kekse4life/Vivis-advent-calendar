@@ -111,12 +111,13 @@ input[type=text]{font:16px Spectral,serif;min-height:44px;padding:0 12px;backgro
 /* ============ HIER ANPASSEN ============
    NAME: wie du sie nennst. FROM: deine Unterschrift.
    Vorschau aller Türchen: an die URL #vorschau anhängen.
+   Songs: url = direkter Spotify-Link (sonst wird nach Titel + Künstler gesucht).
    Fotos: img = "data:image/jpeg;base64,..." – oder schick mir die Fotos, ich baue sie ein. */
 const YEAR=2026, NAME="Vivi", FROM="Dein Daniel";
 const sp=s=>"https://open.spotify.com/search/"+encodeURIComponent(s);
 const DAYS=[
  {d:1,type:"letter",label:"Brief",title:"Willkommen zur Parade",text:["Ab heute bekommst du jeden Tag ein kleines Stück Dezember von mir: Songs, Gutscheine, Rätsel, Erinnerungen und ein paar Dinge, die ich dir schon länger sagen wollte.","Manche Türchen sind zum Hören, manche zum Einlösen, manche nur zum Lächeln. Das letzte ist das größte."]},
- {d:2,type:"song",label:"Song",song:"I'm Not Okay (I Promise)",artist:"My Chemical Romance",note:"Der Song, bei dem du im Auto immer am lautesten mitsingst. Heute darfst du ihn so laut drehen, wie du willst, ich beschwere mich nicht."},
+ {d:2,type:"song",label:"Album",title:"Ein Fund vom Flohmarkt",song:"Vienna Scientists",artist:"Various Artists",url:"https://open.spotify.com/album/4utcMhjnIwUORJR8SGVaPp",note:"Weißt du noch? Zwischen all dem Krimskrams am Flohmarkt haben wir zufällig dieses Album gefunden. Seitdem gehört es irgendwie uns."},
  {d:3,type:"voucher",label:"Gutschein",title:"Emo-Night zuhause",text:"Eyeliner, schwarze Hoodies, Pizza und die komplette Diskografie in Albumreihenfolge. Du bestimmst den Abend.",fine:"Einlösbar an jedem Abend deiner Wahl."},
  {d:4,type:"quiz",label:"Quiz",title:"Wie gut kennst du MCR?",qs:[
    {q:"In welchem Jahr erschien The Black Parade?",o:["2004","2006","2010"],a:1},
@@ -222,7 +223,7 @@ function render(){
 
 function body(x){
   switch(x.type){
-   case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${sp(x.song+" "+x.artist)}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
+   case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${esc(x.url||sp(x.song+" "+x.artist))}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
    case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
    case"letter":return `<div class="letter"><p>Liebe ${esc(NAME)},</p>${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
    case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}')`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
