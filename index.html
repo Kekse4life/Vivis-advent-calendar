@@ -112,7 +112,8 @@ input[type=text]{font:16px Spectral,serif;min-height:44px;padding:0 12px;backgro
    NAME: wie du sie nennst. FROM: deine Unterschrift.
    Vorschau aller Türchen: an die URL #vorschau anhängen.
    Songs: url = direkter Spotify-Link (sonst wird nach Titel + Künstler gesucht).
-   Fotos: img = "data:image/jpeg;base64,..." – oder schick mir die Fotos, ich baue sie ein. */
+   Fotos: img = "img/5.jpg" (Datei im Ordner img/), ratio = Seitenverhältnis, z. B. "4/3" (Standard: quadratisch).
+   Originale liegen in img/original/ und werden nicht mit hochgeladen. */
 const YEAR=2026, NAME="Vivi", FROM="Dein Daniel";
 const sp=s=>"https://open.spotify.com/search/"+encodeURIComponent(s);
 const DAYS=[
@@ -125,7 +126,7 @@ const DAYS=[
    {q:"Wann wurde die Reunion angekündigt?",o:["Halloween 2019","Silvester 2018","Valentinstag 2020"],a:0}],
    reward:"Alles richtig, echter MCR-Fan! Deine Belohnung: ein heißer Kakao mit extra Sahne und Marshmallows, von mir serviert, während die Black Parade auf voller Lautstärke läuft.",
    fail:"Nicht ganz! Strafe muss sein: Du singst mir heute Abend den Refrain von „Welcome to the Black Parade“ vor, mit voller Inbrunst. Danach gibt es trotzdem Kakao."},
- {d:5,type:"photo",label:"Erinnerung",img:"",caption:"Unser erstes gemeinsames Foto. Ich schau es öfter an, als ich zugeben würde."},
+ {d:5,type:"photo",label:"Erinnerung",img:"img/5.jpg",ratio:"4/3",caption:"Unser erstes gemeinsames Foto. Ich schau es öfter an, als ich zugeben würde."},
  {d:6,type:"scratch",label:"Rubbellos",title:"Nikolaus war da",prize:"Ein Nikolaus-Sackerl mit all deinen Lieblingssüßigkeiten wartet heute Abend auf dich."},
  {d:7,type:"question",label:"Frage an dich",q:"Welches MCR-Album würdest du auf eine einsame Insel mitnehmen, und warum genau das?",hint:"Antwort bitte heute beim Abendessen. Ausführlich."},
  {d:8,type:"song",label:"Song",song:"Summertime",artist:"My Chemical Romance",note:"Mitten im Winter ein Sommersong. Weil es sich mit dir auch im Dezember ein bisschen nach Sommer anfühlt."},
@@ -227,7 +228,7 @@ function body(x){
    case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${esc(x.url||sp(x.song+" "+x.artist))}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
    case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
    case"letter":return `<div class="letter"><p>Liebe ${esc(NAME)},</p>${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
-   case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}')`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
+   case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}');`:""}${x.ratio?`aspect-ratio:${x.ratio}`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
    case"scratch":return `<p>Rubbel mit Finger oder Maus frei.</p><div class="scratch" id="sc"><div><div class="kick">Gewonnen</div><div class="h">${esc(x.prize)}</div></div><canvas id="scc"></canvas></div><button class="btn sm" id="reveal">Alles aufdecken</button>`;
    case"question":return `<p class="qa">${esc(x.q)}</p><p style="color:var(--mute)">${esc(x.hint)}</p>`;
    case"challenge":return `<div class="ticket"><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p></div>`;
