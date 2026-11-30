@@ -97,7 +97,7 @@ input[type=text]{font:16px Spectral,serif;min-height:44px;padding:0 12px;backgro
 <body>
 <main class="band">
   <h1>The Black <span>December</span></h1>
-  <p class="sub">24 Türchen für dich, von mir. Eines pro Tag, bis Weihnachten.</p>
+  <p class="sub" id="sub"></p>
   <div class="status" id="status"></div>
   <div id="pv"></div>
   <div class="poster"><div class="grid" id="grid"></div></div>
@@ -112,7 +112,7 @@ input[type=text]{font:16px Spectral,serif;min-height:44px;padding:0 12px;backgro
    NAME: wie du sie nennst. FROM: deine Unterschrift.
    Vorschau aller Türchen: an die URL #vorschau anhängen.
    Fotos: img = "data:image/jpeg;base64,..." – oder schick mir die Fotos, ich baue sie ein. */
-const YEAR=2026, NAME="Schatz", FROM="Dein Daniel";
+const YEAR=2026, NAME="Vivi", FROM="Dein Daniel";
 const sp=s=>"https://open.spotify.com/search/"+encodeURIComponent(s);
 const DAYS=[
  {d:1,type:"letter",label:"Brief",title:"Willkommen zur Parade",text:["Ab heute bekommst du jeden Tag ein kleines Stück Dezember von mir: Songs, Gutscheine, Rätsel, Erinnerungen und ein paar Dinge, die ich dir schon länger sagen wollte.","Manche Türchen sind zum Hören, manche zum Einlösen, manche nur zum Lächeln. Das letzte ist das größte."]},
@@ -224,7 +224,7 @@ function body(x){
   switch(x.type){
    case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${sp(x.song+" "+x.artist)}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
    case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
-   case"letter":return `<div class="letter">${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
+   case"letter":return `<div class="letter"><p>Liebe ${esc(NAME)},</p>${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
    case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}')`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
    case"scratch":return `<p>Rubbel mit Finger oder Maus frei.</p><div class="scratch" id="sc"><div><div class="kick">Gewonnen</div><div class="h">${esc(x.prize)}</div></div><canvas id="scc"></canvas></div><button class="btn sm" id="reveal">Alles aufdecken</button>`;
    case"question":return `<p class="qa">${esc(x.q)}</p><p style="color:var(--mute)">${esc(x.hint)}</p>`;
@@ -357,6 +357,7 @@ $("pv").addEventListener("click",e=>{if(e.target.id==="reset"){opened=new Set();
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.id==="cx")closeDoor()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeDoor()});
 addEventListener("hashchange",()=>{load();render();pull()});
+$("sub").textContent=`24 Türchen für dich, ${NAME}. Eines pro Tag, bis Weihnachten.`;
 render();pull();
 setInterval(tick,1000);
 setInterval(()=>{const k=JSON.stringify(today());if(k!==lastKey&&!$("ov").classList.contains("on")){lastKey=k;render()}},30000);
