@@ -223,7 +223,7 @@ function render(){
     const lab=op?x.label:ok?(ready?"Heute":"Bereit"):n+". Dezember";
     return `<button class="${cls}" data-d="${n}" aria-label="Türchen ${n}${ok?"":", noch verschlossen"}"><span class="n">${n}</span><span class="t">${esc(lab)}</span></button>`;
   }).join("");
-  $("pv").innerHTML=preview()?`<div class="preview"><span>Vorschau-Modus. Ohne <b>#vorschau</b> in der Adresse sieht sie nur die freigeschalteten Türchen. Die Texte sind Beispiele, ersetze sie vor dem Verschenken.</span><button class="btn sm" id="reset">Geöffnete zurücksetzen</button></div>`:"";
+  $("pv").innerHTML=preview()?`<div class="preview"><span>Vorschau-Modus. Ohne <b>#vorschau</b> in der Adresse sieht sie nur die freigeschalteten Türchen.</span><button class="btn sm" id="reset">Geöffnete zurücksetzen</button></div>`:"";
   status();
 }
 
