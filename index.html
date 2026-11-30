@@ -134,7 +134,8 @@ const DAYS=[
  {d:10,type:"fact",label:"Wusstest du?",title:"Die Parade aus dem Spukhaus",text:"Für die Aufnahmen zu „The Black Parade“ ist die Band 2006 in die Paramour Mansion gezogen, eine alte Villa in den Hügeln von Los Angeles. Die Bandmitglieder haben später erzählt, dass es dort nicht ganz geheuer war und sie Dinge erlebt haben, die sie sich nicht erklären konnten. Vielleicht klingt das Album deshalb so, wie es klingt."},
  {d:11,type:"photo",label:"Erinnerung",img:"img/erstes-foto.jpg",ratio:"4/3",caption:"Unser erstes gemeinsames Foto, bei einem unserer ersten Treffen. Eigentlich nur ein Snap an Nika, weil sie uns ständig gefragt hat, wie es bei uns läuft. Ich schau es öfter an, als ich zugeben würde."},
  {d:12,type:"riddle",label:"Rätsel",title:"Bring die Buchstaben in Ordnung",hint:"E · D · A · R · A · P",answer:"PARADE",reward:"Richtig! Deine Belohnung: Heute koche ich, und du suchst die Musik aus."},
- {d:13,type:"song",label:"Song",song:"Bulletproof Heart",artist:"My Chemical Romance",note:"Für die Tage, an denen alles zu viel ist. Ich bin da."},
+ {d:13,type:"song",label:"Song",song:"Bulletproof Heart",artist:"My Chemical Romance",note:"Für die Tage, an denen alles zu viel ist. Ich bin da.",
+   voucher:{title:"Kuscheltag",text:"Für genau die Tage, an denen alles zu viel ist: ein ganzer Tag nur Decke, Kuscheln und wir zwei. Kein Programm, keine Pflichten.",fine:"Einlösbar, wann immer du ihn brauchst."}},
  {d:14,type:"question",label:"Frage an dich",q:"Was war dein allererster Gedanke, als du mich gesehen hast?",hint:"Ehrlich bleiben. Ich verkrafte es."},
  {d:15,type:"photo",label:"Erinnerung",img:"",caption:"Der Moment, in dem ich wusste, dass ich dich nicht mehr hergeben will."},
  {d:16,type:"challenge",label:"Überraschung",title:"Noch offen",text:"TODO: Inhalt für Türchen 16 fehlt noch."},
@@ -223,10 +224,12 @@ function render(){
   status();
 }
 
+/* Gutschein-Karte; auch als Zusatz bei anderen Türchen (Feld voucher:{title,text,fine}) */
+const ticket=v=>`<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(v.title)}</div><p style="margin:8px 0 0">${esc(v.text)}</p>${v.fine?`<small>${esc(v.fine)}</small>`:""}</div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
 function body(x){
   switch(x.type){
-   case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${esc(x.url||sp(x.song+" "+x.artist))}" target="_blank" rel="noopener">Auf Spotify anhören</a>`;
-   case"voucher":return `<div class="ticket"><div class="kick">Gutschein</div><div class="h">${esc(x.title)}</div><p style="margin:8px 0 0">${esc(x.text)}</p><small>${esc(x.fine)}</small></div><div class="row"><button class="btn red" id="vimg">Als Foto speichern</button><button class="btn" id="vpdf">Als PDF speichern</button></div>`;
+   case"song":return `<p class="big-song">${esc(x.song)}</p><p class="kick">${esc(x.artist)}</p><p style="margin-top:12px">${esc(x.note)}</p><a class="btn red" href="${esc(x.url||sp(x.song+" "+x.artist))}" target="_blank" rel="noopener">Auf Spotify anhören</a>`+(x.voucher?`<div style="margin-top:22px">${ticket(x.voucher)}</div>`:"");
+   case"voucher":return ticket(x);
    case"letter":return `<div class="letter"><p>Liebe ${esc(NAME)},</p>${x.text.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="sign">${esc(FROM)}</p></div>`;
    case"photo":return `<div class="polaroid"><div class="img" style="${x.img?`background-image:url('${x.img}');`:""}${x.ratio?`aspect-ratio:${x.ratio}`:""}">${x.img?"":"Hier kommt euer Foto hin"}</div><p>${esc(x.caption)}</p></div>`;
    case"scratch":return `<p>Rubbel mit Finger oder Maus frei.</p><div class="scratch" id="sc"><div><div class="kick">Gewonnen</div><div class="h">${esc(x.prize)}</div></div><canvas id="scc"></canvas></div><button class="btn sm" id="reveal">Alles aufdecken</button>`;
@@ -249,6 +252,7 @@ function openDoor(n){
   if(x.type==="quiz")initQuiz(x);
   if(x.type==="riddle")initRiddle(x);
   if(x.type==="voucher")initVoucher(x);
+  if(x.voucher)initVoucher({d:x.d,...x.voucher});
   if(x.special)confetti();
 }
 function closeDoor(){$("ov").classList.remove("on");$("card").innerHTML="";render();const b=document.querySelector(`.door[data-d="${lastFocus?.dataset?.d}"]`);if(b)b.focus()}
